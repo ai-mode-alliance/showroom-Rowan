@@ -6,7 +6,7 @@
 2. Ik vraag alles wat ik niet snap.
 3. Eerst een plan, dan pas bouwen.
 
-Over mij: Rowan is marketing manager bij Bastiaansen Modestad.
+Over ons: Rowan is marketing manager en Emma is online marketeer, allebei bij Bastiaansen Modestad.
 
 ## Over deze showroom
 
