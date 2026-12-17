@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contentplanning | Showroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --achtergrond: #faf8f4;
+    --blok: #f1ece6;
+    --tekst: #2b2a28;
+    --gedempt: #6b675f;
+    --lijn: #e3ddd5;
+    --accent: #a59272;
+    --goud: #d1a23f;
+    --kop: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+    --lopend: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+
+    --dames-ig: #ddd4ec;
+    --dames-tt: #b9a8d6;
+    --heren-ig: #cddbe3;
+    --heren-tt: #9fb5c2;
+
+    --s-shooten: #d93b3b;
+    --s-geshoot: #f08a24;
+    --s-edit: #f2c318;
+    --s-ingepland: #8cc43f;
+    --s-geplaatst: #23834a;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 15px; }
+  body { margin: 0; background: var(--achtergrond); color: var(--tekst); font-family: var(--lopend); font-size: 1rem; line-height: 1.45; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  main { max-width: 1180px; margin: 0 auto; padding: 22px 24px 40px; }
+
+  .voorbeeld { background: var(--blok); border-radius: 10px; padding: 8px 14px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .9rem; color: var(--gedempt); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--lijn); margin: 18px 0 26px; }
+  .tab { padding: 12px 22px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: 1rem; color: var(--gedempt); border-bottom: 3px solid transparent; margin-bottom: -1px; }
+  .tab.actief { color: var(--tekst); border-bottom-color: var(--goud); }
+  .tab.volgt { opacity: .55; cursor: default; }
+  .tab small { font-size: .7rem; letter-spacing: .04em; margin-left: 4px; }
+
+  .kop { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; }
+  h1 { font-family: var(--kop); font-weight: 400; font-size: clamp(2.8rem, 8vw, 4.6rem); line-height: .95; margin: 0; display: flex; align-items: center; gap: 14px; }
+  h1::before { content: ""; border-top: 14px solid transparent; border-bottom: 14px solid transparent; border-left: 20px solid var(--accent); }
+  .sub { color: var(--gedempt); margin: 8px 0 0 34px; }
+  .acties { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .knop { background: #fff; border: 1px solid var(--lijn); border-radius: 12px; padding: 9px 16px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .95rem; }
+  .knop:hover { border-color: var(--accent); }
+  .knop.pijl { padding: 9px 14px; font-size: 1.2rem; line-height: 1; }
+  .knop.groen { background: #5a6b45; border-color: #5a6b45; color: #fff; }
+  .knop.groen[disabled] { opacity: .45; cursor: not-allowed; }
+
+  .kaart { background: #fff; border: 1px solid var(--lijn); border-radius: 28px; padding: 26px 28px 22px; margin-top: 22px; }
+  .maand { font-family: var(--kop); font-size: 2.2rem; letter-spacing: .03em; margin: 0 0 14px; text-transform: uppercase; }
+
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; }
+  .filter { display: inline-flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--lijn); border-radius: 999px; padding: 5px 14px 5px 10px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .85rem; }
+  .filter i { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+  .filter.uit { opacity: .4; }
+
+  .raster { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .dagnaam { text-align: center; color: var(--gedempt); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .9rem; padding-bottom: 4px; }
+  .dag { border: 1px solid var(--lijn); border-radius: 14px; min-height: 124px; padding: 8px 8px 6px; background: #fff; text-align: left; display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
+  .dag.ander { background: #f4f2ea; color: #a8a398; }
+  .dag.vandaag { border: 2px solid var(--goud); }
+  .dag.gekozen { box-shadow: 0 0 0 3px rgba(165,146,114,.35); }
+  .dag .nr { font-weight: 600; font-size: .95rem; color: var(--gedempt); }
+  .chip { display: flex; align-items: center; gap: 5px; border-radius: 7px; padding: 2px 6px; font-size: .88rem; line-height: 1.2; white-space: nowrap; overflow: hidden; }
+  .chip span { overflow: hidden; text-overflow: ellipsis; }
+  .chip .bol { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+  .meer { font-size: .8rem; color: var(--gedempt); font-weight: 600; letter-spacing: .04em; }
+  .dames-ig { background: var(--dames-ig); } .dames-tt { background: var(--dames-tt); }
+  .heren-ig { background: var(--heren-ig); } .heren-tt { background: var(--heren-tt); }
+
+  .uitleg { display: flex; gap: 22px 28px; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--lijn); color: var(--gedempt); font-size: .98rem; }
+  .uitleg b { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .8rem; margin-right: 6px; }
+  .uitleg .st { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+  .uitleg .st i { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
+
+  .detail { margin-top: 22px; }
+  .detail h2 { font-family: var(--kop); font-weight: 400; font-size: 2rem; letter-spacing: .04em; margin: 0 0 12px; text-transform: uppercase; }
+  .posts { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .post { background: var(--blok); border-radius: 16px; padding: 16px 18px; border-left: 8px solid var(--accent); }
+  .post.dames-ig { border-left-color: var(--dames-ig); } .post.dames-tt { border-left-color: var(--dames-tt); }
+  .post.heren-ig { border-left-color: var(--heren-ig); } .post.heren-tt { border-left-color: var(--heren-tt); }
+  .post h3 { font-family: var(--kop); font-weight: 400; font-size: 1.5rem; letter-spacing: .04em; margin: 0 0 4px; text-transform: uppercase; }
+  .post .regel { color: var(--gedempt); font-size: 1rem; }
+  .post .label { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .78rem; color: var(--accent); margin-top: 10px; }
+  .post p { margin: 2px 0 0; font-size: 1.05rem; }
+  .cijfers { display: flex; gap: 10px 16px; flex-wrap: wrap; margin-top: 4px; font-size: 1rem; }
+  .score { display: inline-block; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .8rem; background: #fff; border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: middle; }
+  .leeg { color: var(--gedempt); }
+  .post h3 { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .knop.klein { padding: 4px 12px; font-size: .78rem; letter-spacing: .04em; }
+  dialog { border: none; border-radius: 24px; padding: 0; width: min(760px, 94vw); max-height: 92vh; background: var(--achtergrond); color: var(--tekst); font-family: var(--lopend); font-size: 1rem; }
+  dialog::backdrop { background: rgba(43,42,40,.45); }
+  .formulier { padding: 26px 28px 22px; }
+  .formulier h2 { font-family: var(--kop); font-weight: 400; font-size: 2rem; letter-spacing: .04em; margin: 0 0 14px; text-transform: uppercase; display: flex; align-items: center; gap: 10px; }
+  .formulier h2::before { content: ""; border-top: 9px solid transparent; border-bottom: 9px solid transparent; border-left: 13px solid var(--accent); }
+  .groep { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .8rem; color: var(--accent); margin: 18px 0 8px; border-top: 1px solid var(--lijn); padding-top: 12px; }
+  .groep:first-of-type { border-top: none; margin-top: 0; padding-top: 0; }
+  .velden { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px 14px; }
+  .veld { display: flex; flex-direction: column; gap: 3px; }
+  .veld.breed { grid-column: 1 / -1; }
+  .veld label { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .78rem; color: var(--gedempt); }
+  .veld input, .veld select, .veld textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--lijn); border-radius: 10px; background: #fff; color: var(--tekst); width: 100%; }
+  .veld textarea { min-height: 110px; resize: vertical; }
+  .veld input:focus, .veld select:focus, .veld textarea:focus { outline: 2px solid var(--goud); border-color: var(--goud); }
+  .teller { font-size: .85rem; color: var(--gedempt); text-align: right; }
+  .teller.te-lang { color: #d93b3b; font-weight: 600; }
+  .onderkant { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+  .onderkant .rechts { display: flex; gap: 8px; }
+  .knop.rood { color: #b42d2d; border-color: #e6b8b8; }
+  .fout { color: #b42d2d; font-weight: 600; margin-top: 10px; min-height: 1.2em; }
+  .niet-opgeslagen { color: #b42d2d; }
+  [hidden] { display: none !important; }
+  .tabs { flex-wrap: wrap; }
+  .tab i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 8px; }
+  button.tab { background: none; border-top: none; border-left: none; border-right: none; }
+  main.breed { max-width: 1500px; }
+  .weken { display: flex; flex-direction: column; gap: 18px; overflow-x: auto; padding-bottom: 6px; }
+  .week { min-width: 900px; }
+  .weekkop { display: flex; align-items: baseline; gap: 14px; background: var(--blok); border-radius: 12px; padding: 6px 14px; margin-bottom: 8px; }
+  .weeknr { font-family: var(--kop); font-size: 1.5rem; letter-spacing: .04em; text-transform: uppercase; }
+  .weekkop span:last-child { color: var(--gedempt); letter-spacing: .06em; }
+  .weekdagen { display: grid; grid-template-columns: repeat(7, minmax(120px, 1fr)); gap: 8px; }
+  .wdag { border: 1px solid var(--lijn); border-radius: 14px; padding: 8px; background: #fff; display: flex; flex-direction: column; gap: 6px; min-height: 170px; }
+  .wdag.ander { background: #f4f2ea; }
+  .wdag.vandaag { border: 2px solid var(--goud); }
+  .wkop, .storiekop { display: flex; justify-content: space-between; align-items: center; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .85rem; color: var(--gedempt); }
+  .plus { border: 1px solid var(--lijn); background: #fff; border-radius: 8px; width: 26px; height: 26px; line-height: 1; font-size: 1.1rem; color: var(--gedempt); padding: 0; }
+  .plus:hover { border-color: var(--accent); color: var(--tekst); }
+  .wpost { text-align: left; border: none; border-radius: 10px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px; width: 100%; }
+  .wpost:hover, .wstory:hover { outline: 2px solid var(--accent); }
+  .wt { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; }
+  .wf { font-family: var(--kop); font-size: 1.15rem; letter-spacing: .03em; text-transform: uppercase; line-height: 1.05; }
+  .wm { color: var(--gedempt); font-size: .85rem; }
+  .wh { font-size: .95rem; font-weight: 500; line-height: 1.15; }
+  .wc { font-size: .85rem; color: #4a4741; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .wst { display: flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; margin-top: 3px; }
+  .bolletje { width: 12px; height: 12px; border-radius: 50%; flex: none; border: 1.5px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.15); display: inline-block; }
+  .stories { margin-top: auto; border-top: 1px dashed var(--lijn); padding-top: 6px; display: flex; flex-direction: column; gap: 4px; }
+  .wstory { text-align: left; border: none; background: var(--blok); border-radius: 8px; padding: 5px 8px; font-size: .88rem; line-height: 1.15; display: flex; flex-direction: column; gap: 3px; width: 100%; }
+  .wpost { cursor: pointer; text-align: left; }
+  .wthumb { display: block; }
+  .miniatuur { width: 100%; height: auto; max-height: 190px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 4px; }
+  .post .miniatuur { max-width: 170px; margin-top: 10px; }
+  .wlink { font-weight: 600; letter-spacing: .04em; text-transform: uppercase; font-size: .78rem; color: var(--tekst); text-decoration: underline; margin-top: 4px; display: inline-block; }
+  .thumbvak { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .thumbvak img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--lijn); }
+  .thumbvak label.knop { cursor: pointer; }
+  .sluit { position: sticky; top: 0; float: right; z-index: 2; margin: -8px -10px 0 0; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--lijn); background: #fff; font-size: 1.4rem; line-height: 1; color: var(--gedempt); padding: 0; }
+  .sluit:hover { border-color: var(--accent); color: var(--tekst); }
+  footer { text-align: center; padding: 0 24px 40px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; font-size: .85rem; color: var(--gedempt); }
+
+  @media (max-width: 760px) {
+    main { padding: 14px 10px 30px; }
+    .kaart { padding: 16px 10px; border-radius: 20px; }
+    .raster { gap: 4px; }
+    .dag { min-height: 78px; padding: 5px 4px; border-radius: 10px; }
+    .chip { font-size: .72rem; padding: 1px 4px; }
+    .chip .tekst { display: none; }
+    .dagnaam { font-size: .75rem; letter-spacing: .06em; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="voorbeeld"><span>Voorbeeldgegevens, verzonnen</span><span id="bron">Voorbeeldbestand geladen</span></div>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <div class="kop">
+    <div>
+      <h1>Contentplanning</h1>
+      <p class="sub" id="sub">Eén kalender voor alle vier de accounts.</p>
+    </div>
+    <div class="acties">
+      <button class="knop" id="open">Bestand openen</button>
+      <button class="knop" id="voorbeeldknop">Voorbeeldgegevens laden</button>
+      <button class="knop pijl" id="vorige" aria-label="Vorige maand">‹</button>
+      <button class="knop pijl" id="volgende" aria-label="Volgende maand">›</button>
+      <button class="knop" id="opslaan">Opslaan als bestand</button>
+      <button class="knop groen" id="nieuw">Nieuwe content</button>
+      <input type="file" id="bestand" accept=".csv,text/csv" hidden>
+    </div>
+  </div>
+
+  <section class="kaart">
+    <h2 class="maand" id="maandtitel"></h2>
+    <div class="filters" id="filters"></div>
+    <div class="raster" id="raster"></div>
+    <div class="weken" id="weken" hidden></div>
+    <div class="uitleg" id="uitleg"></div>
+  </section>
+
+  <section class="detail" id="detail"></section>
+</main>
+<dialog id="formulier"></dialog>
+<footer>Bastiaansen Modestad | Marketingteam</footer>
+
+<script>
+const VOORBEELD = "voorbeeldgegevens-verzonnen-contentplanning.csv";
+const MAANDEN = ["januari","februari","maart","april","mei","juni","juli","augustus","september","oktober","november","december"];
+const DAGEN = ["ma","di","wo","do","vr","za","zo"];
+const KANALEN = [
+  { sleutel: "dames-ig", account: "Dames", kanaal: "Instagram", naam: "Dames Instagram", kleur: "var(--dames-ig)" },
+  { sleutel: "dames-tt", account: "Dames", kanaal: "TikTok",    naam: "Dames TikTok",    kleur: "var(--dames-tt)" },
+  { sleutel: "heren-ig", account: "Heren", kanaal: "Instagram", naam: "Heren Instagram", kleur: "var(--heren-ig)" },
+  { sleutel: "heren-tt", account: "Heren", kanaal: "TikTok",    naam: "Heren TikTok",    kleur: "var(--heren-tt)" },
+];
+const STATUSSEN = [
+  { naam: "Nog shooten", kleur: "var(--s-shooten)" },
+  { naam: "Geshoot",     kleur: "var(--s-geshoot)" },
+  { naam: "Ge-edit",     kleur: "var(--s-edit)" },
+  { naam: "Ingepland",   kleur: "var(--s-ingepland)" },
+  { naam: "Geplaatst",   kleur: "var(--s-geplaatst)" },
+];
+
+let posts = [];
+let zichtbaar = new Set(KANALEN.map(k => k.sleutel));
+let toon = new Date(); toon = new Date(toon.getFullYear(), toon.getMonth(), 1);
+let gekozen = null;
+let bronTekst = "";
+let wijzigingen = false;
+let bewerkId = null;
+
+function toonBron() {
+  const el = document.getElementById("bron");
+  el.innerHTML = esc(bronTekst) + (wijzigingen ? ' · <span class="niet-opgeslagen">niet opgeslagen wijzigingen</span>' : "");
+}
+
+function esc(t) { return String(t ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }
+function iso(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+function getal(n) { return Number(n || 0).toLocaleString("nl-NL"); }
+
+// Leest een CSV met puntkomma's (zoals Nederlands Excel die maakt), ook met aanhalingstekens
+function leesCsv(tekst) {
+  tekst = tekst.replace(/^﻿/, "");
+  const rijen = []; let rij = [], veld = "", tussen = false;
+  for (let i = 0; i < tekst.length; i++) {
+    const c = tekst[i];
+    if (tussen) {
+      if (c === '"' && tekst[i+1] === '"') { veld += '"'; i++; }
+      else if (c === '"') tussen = false;
+      else veld += c;
+    } else if (c === '"') tussen = true;
+    else if (c === ";") { rij.push(veld); veld = ""; }
+    else if (c === "\n") { rij.push(veld.replace(/\r$/, "")); rijen.push(rij); rij = []; veld = ""; }
+    else veld += c;
+  }
+  if (veld !== "" || rij.length) { rij.push(veld.replace(/\r$/, "")); rijen.push(rij); }
+  const kop = rijen.shift() || [];
+  return rijen.filter(r => r.some(x => x.trim() !== "")).map(r => Object.fromEntries(kop.map((k, i) => [k.trim(), (r[i] ?? "").trim()])));
+}
+
+function kanaalVan(p) { return KANALEN.find(k => k.account === p.account && k.kanaal === p.kanaal); }
+function bolletjesHtml(p) {
+  const rij = [statusVan(p)];
+  if (p.type !== "Stories") {
+    const inhoud = STATUSSEN.find(x => x.naam === p.content_status) || STATUSSEN[0];
+    rij[0] = inhoud;
+    if (p.plan_status === "Ingepland") rij.push(STATUSSEN[3]);
+    if (p.plan_status === "Geplaatst") rij[0] = STATUSSEN[4];
+  }
+  return rij.map(x => `<span class="bol" style="background:${x.kleur}" title="${x.naam}"></span>`).join("");
+}
+function statusVan(p) {
+  if (p.type === "Stories") return p.plan_status === "Geplaatst" ? STATUSSEN[4] : p.plan_status === "Ingepland" ? STATUSSEN[3] : STATUSSEN[0];
+  if (p.plan_status === "Geplaatst") return STATUSSEN[4];
+  if (p.plan_status === "Ingepland") return STATUSSEN[3];
+  return STATUSSEN.find(s => s.naam === p.content_status) || STATUSSEN[0];
+}
+
+function zetData(rijen, bron) {
+  posts = rijen.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.datum) && kanaalVan(p));
+  bronTekst = bron; wijzigingen = false; toonBron();
+  if (posts.length) {
+    const eerste = posts.map(p => p.datum).sort()[0];
+    const d = new Date(eerste + "T12:00:00");
+    toon = new Date(d.getFullYear(), d.getMonth(), 1);
+    const nu = new Date();
+    const dezeMaand = iso(nu).slice(0, 7);
+    if (posts.some(p => p.datum.slice(0, 7) === dezeMaand)) toon = new Date(nu.getFullYear(), nu.getMonth(), 1);
+  }
+  gekozen = iso(new Date());
+  teken();
+}
+
+async function laadVoorbeeld() {
+  try {
+    const r = await fetch(VOORBEELD);
+    zetData(leesCsv(await r.text()), "Voorbeeldbestand geladen");
+  } catch (e) {
+    bronTekst = location.protocol === "file:" ? "Je opent de pagina als los bestand, daarom is de planning leeg. Kies 'Bestand openen' en selecteer het voorbeeldbestand, of open de pagina via het webadres." : "Het voorbeeldbestand kon niet geladen worden"; toonBron();
+    teken();
+  }
+}
+
+function tekenOverzicht() {
+  document.getElementById("maandtitel").textContent = MAANDEN[toon.getMonth()] + " " + toon.getFullYear();
+
+  document.getElementById("filters").innerHTML = KANALEN.map(k =>
+    `<button class="filter ${zichtbaar.has(k.sleutel) ? "" : "uit"}" data-k="${k.sleutel}"><i style="background:${k.kleur}"></i>${k.naam}</button>`).join("");
+
+  document.getElementById("uitleg").innerHTML =
+    `<div><b>Bolletjes = fase</b>${STATUSSEN.map(s => `<span class="st"><i style="background:${s.kleur}"></i>${s.naam}</span>`).join("")}<span>Twee bolletjes: eerst de content, dan het inplannen. Geplaatst heeft er één.</span></div>`;
+
+  const eerste = new Date(toon.getFullYear(), toon.getMonth(), 1);
+  const start = new Date(eerste); start.setDate(1 - ((eerste.getDay() + 6) % 7));
+  const vandaag = iso(new Date());
+  let html = DAGEN.map(d => `<div class="dagnaam">${d}</div>`).join("");
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    if (i >= 35 && d.getMonth() !== toon.getMonth()) break;
+    const s = iso(d);
+    const dagPosts = posts.filter(p => p.type !== "Stories" && p.datum === s && zichtbaar.has(kanaalVan(p).sleutel)).sort((a, b) => a.tijd.localeCompare(b.tijd));
+    const chips = dagPosts.slice(0, 3).map(p => {
+      const k = kanaalVan(p), st = statusVan(p);
+      return `<div class="chip ${k.sleutel}">${bolletjesHtml(p)}<span class="tekst">${esc(p.tijd)} ${esc(p.format)}</span></div>`;
+    }).join("");
+    const meer = dagPosts.length > 3 ? `<div class="meer">+${dagPosts.length - 3} meer</div>` : "";
+    const klassen = ["dag", d.getMonth() !== toon.getMonth() ? "ander" : "", s === vandaag ? "vandaag" : "", s === gekozen ? "gekozen" : ""].join(" ");
+    html += `<button class="${klassen}" data-d="${s}"><span class="nr">${d.getDate()}</span>${chips}${meer}</button>`;
+  }
+  document.getElementById("raster").innerHTML = html;
+  tekenDetail();
+}
+
+function tekenDetail() {
+  const el = document.getElementById("detail");
+  if (!gekozen) { el.innerHTML = ""; return; }
+  const d = new Date(gekozen + "T12:00:00");
+  const titel = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"][d.getDay()] + " " + d.getDate() + " " + MAANDEN[d.getMonth()];
+  const lijst = posts.filter(p => p.type !== "Stories" && p.datum === gekozen && zichtbaar.has(kanaalVan(p).sleutel)).sort((a, b) => a.tijd.localeCompare(b.tijd));
+  if (!lijst.length) { el.innerHTML = `<h2>${titel}</h2><p class="leeg">Op deze dag staat niets gepland.</p>`; return; }
+  el.innerHTML = `<h2>${titel}</h2><div class="posts">` + lijst.map(p => {
+    const k = kanaalVan(p), st = statusVan(p);
+    const resultaat = p.plan_status === "Geplaatst"
+      ? `<div class="label">Resultaat${p.score ? `<span class="score">${esc(p.score)}</span>` : ""}</div>
+         <div class="cijfers">${p.bereik > 0 ? `<span>Bereik ${getal(p.bereik)}</span>` : ""}${p.weergaven > 0 ? `<span>Weergaven ${getal(p.weergaven)}</span>` : ""}<span>Likes ${getal(p.likes)}</span><span>Reacties ${getal(p.reacties)}</span><span>Opgeslagen ${getal(p.opgeslagen)}</span><span>Gedeeld ${getal(p.gedeeld)}</span></div>`
+      : "";
+    return `<article class="post ${k.sleutel}">
+      <h3><span>${esc(p.format)}</span><button class="knop klein" data-bewerk="${esc(p.id)}">Bewerken</button></h3>
+      <div class="regel">${k.naam} · ${esc(p.type)} · ${esc(p.tijd)} · ${esc(p.gezicht)}</div>
+      <div class="regel"><span class="chip-bol" style="display:inline-block;width:13px;height:13px;border-radius:50%;background:${st.kleur};margin-right:6px"></span>${st.naam} · ${esc(p.format_groep)}</div>
+      <div class="label">Hook of script</div><p>${esc(p.hook_script)}</p>
+      <div class="label">Caption</div><p>${esc(p.caption) || '<span class="leeg">Nog geen caption</span>'}</p>
+      <div class="label">Sound</div><p>${esc(p.sound)}</p>
+      <div class="label">Story-input</div><p>${esc(p.story_input)}</p>
+      ${resultaat}${thumbHtml(p)}${linkHtml(p)}
+    </article>`;
+  }).join("") + `</div>`;
+}
+
+document.addEventListener("click", e => {
+  const f = e.target.closest(".filter");
+  if (f) { const k = f.dataset.k; zichtbaar.has(k) ? zichtbaar.delete(k) : zichtbaar.add(k); teken(); return; }
+  const dag = e.target.closest(".dag");
+  if (dag) { gekozen = dag.dataset.d; teken(); const dt = document.getElementById("detail"); if (dt) dt.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+document.getElementById("vorige").onclick = () => { toon = new Date(toon.getFullYear(), toon.getMonth() - 1, 1); teken(); };
+document.getElementById("volgende").onclick = () => { toon = new Date(toon.getFullYear(), toon.getMonth() + 1, 1); teken(); };
+document.getElementById("voorbeeldknop").onclick = () => { if (magVervangen()) laadVoorbeeld(); };
+document.getElementById("open").onclick = () => document.getElementById("bestand").click();
+document.getElementById("bestand").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (!magVervangen()) { e.target.value = ""; return; }
+  zetData(leesCsv(await f.text()), "Geopend: " + f.name + " (alleen in je browser)");
+  e.target.value = "";
+};
+
+// ---------- Posts toevoegen, bewerken, verwijderen ----------
+const KOLOMMEN = ["id","datum","tijd","account","kanaal","gezicht","content_status","type","format_groep","format","hook_script","caption","sound","plan_status","story_input","bereik","weergaven","likes","reacties","opgeslagen","gedeeld","score","post_link","thumbnail"];
+const KEUZES = {
+  account: ["Dames","Heren"],
+  kanaal: ["Instagram","TikTok"],
+  type: ["Reels","Carrousel","TikTok-video","Foto"],
+  format_groep: ["Deskundig","Inspiratie","Persoonlijk"],
+  content_status: ["Nog shooten","Geshoot","Ge-edit"],
+  plan_status: ["Nog inplannen","Ingepland","Geplaatst"],
+  score: ["","Goed","Gemiddeld","Zwak"],
+};
+const LIMIET = { Instagram: 2200, TikTok: 4000 };
+
+function magVervangen() {
+  return !wijzigingen || confirm("Er zijn wijzigingen die je nog niet hebt opgeslagen. Wil je ze weggooien?");
+}
+function nieuwId() {
+  const hoogste = posts.reduce((m, p) => Math.max(m, parseInt(String(p.id).replace(/\D/g, "")) || 0), 0);
+  return "P" + String(hoogste + 1).padStart(3, "0");
+}
+function kies(naam, label, waarde) {
+  let opties = KEUZES[naam].slice();
+  if (waarde && !opties.includes(waarde)) opties.push(waarde);
+  return `<div class="veld"><label for="f-${naam}">${label}</label><select id="f-${naam}" name="${naam}">${opties.map(o => `<option value="${esc(o)}" ${o === waarde ? "selected" : ""}>${o || "Nog geen score"}</option>`).join("")}</select></div>`;
+}
+function tekst(naam, label, waarde, extra = "") {
+  return `<div class="veld"><label for="f-${naam}">${label}</label><input id="f-${naam}" name="${naam}" value="${esc(waarde)}" ${extra}></div>`;
+}
+function getalveld(naam, label, waarde) {
+  return `<div class="veld"><label for="f-${naam}">${label}</label><input id="f-${naam}" name="${naam}" type="number" min="0" step="1" value="${esc(waarde)}"></div>`;
+}
+function lijstOpties(naam) {
+  return [...new Set(posts.map(p => p[naam]).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">`).join("");
+}
+
+function openFormulier(id, dag) {
+  bewerkId = id;
+  const kt = KANALEN.find(k => k.sleutel === tab);
+  const p = id ? posts.find(x => x.id === id) : { datum: dag || gekozen || iso(new Date()), tijd: "19:30", account: kt ? kt.account : "Dames", kanaal: kt ? kt.kanaal : "Instagram", type: kt && kt.kanaal === "TikTok" ? "TikTok-video" : "Reels", format_groep: "Inspiratie", content_status: "Nog shooten", plan_status: "Nog inplannen", score: "" };
+  const dlg = document.getElementById("formulier");
+  dlg.innerHTML = `<form class="formulier" id="postform" novalidate>
+    <button type="button" class="sluit" aria-label="Sluiten" title="Sluiten zonder opslaan">×</button>
+    <h2>${id ? "Content bewerken" : "Nieuwe content"}</h2>
+    <div class="groep">Wanneer en waar</div>
+    <div class="velden">
+      ${tekst("datum", "Datum", p.datum, 'type="date"')}
+      ${tekst("tijd", "Tijdstip", p.tijd, 'type="time"')}
+      ${kies("account", "Account", p.account)}
+      ${kies("kanaal", "Kanaal", p.kanaal)}
+    </div>
+    <div class="groep">De content</div>
+    <div class="velden">
+      ${kies("type", "Type", p.type)}
+      ${kies("format_groep", "Soort content", p.format_groep)}
+      <div class="veld"><label for="f-format">Format</label><input id="f-format" name="format" list="l-format" value="${esc(p.format)}"><datalist id="l-format">${lijstOpties("format")}</datalist></div>
+      <div class="veld"><label for="f-gezicht">Gezicht in beeld</label><input id="f-gezicht" name="gezicht" list="l-gezicht" value="${esc(p.gezicht)}"><datalist id="l-gezicht">${lijstOpties("gezicht")}</datalist></div>
+      <div class="veld breed"><label for="f-hook_script">Hook of script</label><input id="f-hook_script" name="hook_script" value="${esc(p.hook_script)}"></div>
+      <div class="veld breed"><label for="f-caption">Caption</label><textarea id="f-caption" name="caption">${esc(p.caption)}</textarea><div class="teller" id="teller"></div></div>
+      ${tekst("sound", "Sound", p.sound)}
+      <div class="veld breed"><label for="f-story_input">Story-input</label><input id="f-story_input" name="story_input" value="${esc(p.story_input)}"></div>
+    </div>
+    <div class="groep">Fase</div>
+    <div class="velden">
+      ${kies("content_status", "Status van de content", p.content_status)}
+      ${kies("plan_status", "Status van het inplannen", p.plan_status)}
+    </div>
+    <div class="groep">Resultaat (na het plaatsen)</div>
+    <div class="velden">
+      ${getalveld("bereik", "Bereik", p.bereik)}${getalveld("weergaven", "Weergaven", p.weergaven)}${getalveld("likes", "Likes", p.likes)}
+      ${getalveld("reacties", "Reacties", p.reacties)}${getalveld("opgeslagen", "Opgeslagen", p.opgeslagen)}${getalveld("gedeeld", "Gedeeld", p.gedeeld)}
+      ${kies("score", "Gescoord?", p.score)}
+    </div>
+    <div class="groep">Link en thumbnail (als de post live staat)</div>
+    <div class="velden">
+      <div class="veld breed"><label for="f-post_link">Link naar de post</label><input id="f-post_link" name="post_link" type="url" placeholder="https://www.instagram.com/p/..." value="${esc(p.post_link)}"></div>
+      <div class="veld breed"><label>Thumbnail</label><div class="thumbvak" id="thumbvak"></div><div class="teller" style="text-align:left">Kies een schermafbeelding van de post, of plak er een met Cmd+V. Hij wordt klein gemaakt en in het bestand bewaard.</div></div>
+    </div>
+    <div class="fout" id="fout"></div>
+    <div class="onderkant">
+      <div>${id ? '<button type="button" class="knop rood" id="verwijder">Verwijderen</button>' : ""}</div>
+      <div class="rechts"><button type="button" class="knop" id="annuleer">Annuleren</button><button type="submit" class="knop groen">Opslaan</button></div>
+    </div>
+  </form>`;
+  const teller = () => {
+    const max = LIMIET[document.getElementById("f-kanaal").value] || 2200;
+    const n = document.getElementById("f-caption").value.length;
+    const el = document.getElementById("teller");
+    el.textContent = n + " van " + max + " tekens";
+    el.classList.toggle("te-lang", n > max);
+  };
+  document.getElementById("f-caption").oninput = teller;
+  document.getElementById("f-kanaal").onchange = teller;
+  teller();
+  thumbSetup(p, dlg);
+  document.getElementById("annuleer").onclick = () => dlg.close();
+  if (id) document.getElementById("verwijder").onclick = () => {
+    if (!confirm("Deze content verwijderen? Dit kun je niet terugdraaien, tenzij je het oude bestand nog hebt.")) return;
+    posts = posts.filter(x => x.id !== id);
+    wijzigingen = true; toonBron(); dlg.close(); teken();
+  };
+  document.getElementById("postform").onsubmit = e => {
+    e.preventDefault();
+    const data = Object.fromEntries(new FormData(e.target).entries());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(data.datum)) { document.getElementById("fout").textContent = "Vul een datum in."; return; }
+    if (!data.format.trim()) { document.getElementById("fout").textContent = "Vul een format in, zodat je de post terugvindt."; return; }
+    data.post_link = (data.post_link || "").trim();
+    if (data.post_link && !geldigeLink(data.post_link)) { document.getElementById("fout").textContent = "De link moet beginnen met https://"; return; }
+    data.thumbnail = miniatuur;
+    data.caption = data.caption.replace(/\r\n?/g, "\n");
+    ["bereik","weergaven","likes","reacties","opgeslagen","gedeeld"].forEach(k => { data[k] = data[k] === "" ? "0" : data[k]; });
+    if (id) Object.assign(posts.find(x => x.id === id), data);
+    else posts.push({ id: nieuwId(), ...data });
+    wijzigingen = true; toonBron();
+    gekozen = data.datum;
+    toon = new Date(data.datum.slice(0, 4), Number(data.datum.slice(5, 7)) - 1, 1);
+    dlg.close(); teken();
+  };
+  dlg.showModal();
+}
+
+// ---------- Opslaan als bestand ----------
+function csvVeld(w) {
+  w = String(w ?? "");
+  return /[;"\n\r]/.test(w) ? '"' + w.replace(/"/g, '""') + '"' : w;
+}
+function opslaanAlsBestand() {
+  const extra = [...new Set(posts.flatMap(p => Object.keys(p)))].filter(k => !KOLOMMEN.includes(k));
+  const kolommen = KOLOMMEN.concat(extra);
+  const regels = [kolommen.join(";")].concat(posts.slice().sort((a, b) => (a.datum + a.tijd).localeCompare(b.datum + b.tijd))
+    .map(p => kolommen.map(k => csvVeld(p[k])).join(";")));
+  const blob = new Blob(["﻿" + regels.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+  const naam = "contentplanning-" + iso(new Date()) + ".csv";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = naam;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  wijzigingen = false; bronTekst = "Opgeslagen als " + naam + " (in je downloads)"; toonBron();
+}
+
+document.getElementById("nieuw").onclick = () => openFormulier(null);
+document.getElementById("opslaan").onclick = opslaanAlsBestand;
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-bewerk]");
+  if (b && !e.target.closest("a")) bewerk(b.dataset.bewerk);
+});
+window.addEventListener("beforeunload", e => { if (wijzigingen) { e.preventDefault(); e.returnValue = ""; } });
+
+// ---------- Tabbladen per kanaal ----------
+let tab = "overzicht";
+
+function isStory(p) { return p.type === "Stories"; }
+function weekNr(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+  const jr = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  return Math.ceil(((t - jr) / 86400000 + 1) / 7);
+}
+function tekenTabs() {
+  document.getElementById("tabs").innerHTML =
+    `<button class="tab ${tab === "overzicht" ? "actief" : ""}" data-tab="overzicht">Content overzicht</button>` +
+    KANALEN.map(k => `<button class="tab ${tab === k.sleutel ? "actief" : ""}" data-tab="${k.sleutel}"><i style="background:${k.kleur}"></i>${k.naam}</button>`).join("") +
+    `<span class="tab volgt">Afwisseling <small>volgt</small></span><span class="tab volgt">Story-input <small>volgt</small></span>`;
+}
+function teken() {
+  tekenTabs();
+  const k = KANALEN.find(x => x.sleutel === tab);
+  document.querySelector("main").classList.toggle("breed", !!k);
+  document.getElementById("raster").hidden = !!k;
+  document.getElementById("weken").hidden = !k;
+  document.getElementById("sub").textContent = k ? k.naam + ": de maand per week, van maandag tot en met zondag." : "Eén kalender voor alle vier de accounts.";
+  if (k) tekenKanaal(k); else tekenOverzicht();
+}
+
+function bewerk(id) {
+  const p = posts.find(x => x.id === id);
+  if (!p) return;
+  if (isStory(p)) openStoryFormulier(id); else openFormulier(id);
+}
+
+function dagKolom(d, i, k) {
+  const s = iso(d), vandaag = iso(new Date());
+  const lijst = posts.filter(p => p.datum === s && !isStory(p) && kanaalVan(p) === k).sort((a, b) => (a.tijd || "").localeCompare(b.tijd || ""));
+  const ig = k.kanaal === "Instagram";
+  const verhalen = ig ? posts.filter(p => p.datum === s && isStory(p) && p.account === k.account && p.kanaal === "Instagram") : [];
+  const kaarten = lijst.map(p => {
+    const st = statusVan(p);
+    const resultaat = p.plan_status === "Geplaatst" ? `<div class="wm">${p.bereik > 0 ? "Bereik " + getal(p.bereik) : p.weergaven > 0 ? "Weergaven " + getal(p.weergaven) : ""}${p.score ? " · " + esc(p.score) : ""}</div>` : "";
+    return `<div class="wpost ${k.sleutel}" data-bewerk="${esc(p.id)}" role="button" tabindex="0">${thumbHtml(p)}
+      <div class="wt"><span class="bolletje" style="background:${st.kleur}"></span>${esc(p.tijd)}${p.gezicht ? " · " + esc(p.gezicht) : ""}</div>
+      <div class="wf">${esc(p.format)}</div>
+      <div class="wm">${esc(p.type)} · ${esc(p.format_groep)}</div>
+      <div class="wh">${esc(p.hook_script)}</div>
+      ${p.caption ? `<div class="wc">${esc(p.caption)}</div>` : ""}
+      <div class="wst" style="color:${st.kleur === "var(--s-edit)" ? "#8a6d00" : st.kleur}">${st.naam}</div>${resultaat}${linkHtml(p)}
+    </div>`;
+  }).join("");
+  const storyHtml = ig ? `<div class="stories"><div class="storiekop"><span>Stories</span><button class="plus" data-nieuwstory="${s}" title="Stories toevoegen op deze dag" aria-label="Stories toevoegen">+</button></div>` +
+    verhalen.map(p => {
+      const st = statusVan(p);
+      return `<button class="wstory" data-bewerk="${esc(p.id)}"><span>${esc(p.story_input) || "Nog geen tekst"}</span><span class="wst" style="margin:0;color:${st.kleur}"><span class="bolletje" style="background:${st.kleur}"></span>${esc(p.plan_status || "Nog inplannen")}</span></button>`;
+    }).join("") + `</div>` : "";
+  return `<div class="wdag ${d.getMonth() !== toon.getMonth() ? "ander" : ""} ${s === vandaag ? "vandaag" : ""}">
+    <div class="wkop"><span>${DAGEN[i]} ${d.getDate()}</span><button class="plus" data-nieuw="${s}" title="Content toevoegen op deze dag" aria-label="Content toevoegen">+</button></div>
+    ${kaarten}${storyHtml}</div>`;
+}
+
+function tekenKanaal(k) {
+  document.getElementById("maandtitel").textContent = MAANDEN[toon.getMonth()] + " " + toon.getFullYear();
+  document.getElementById("filters").innerHTML = "";
+  document.getElementById("detail").innerHTML = "";
+  document.getElementById("uitleg").innerHTML =
+    `<div><b>Bolletje = fase</b>${STATUSSEN.map(s => `<span class="st"><i style="background:${s.kleur}"></i>${s.naam}</span>`).join("")}</div>` +
+    (k.kanaal === "Instagram" ? `<div><b>Stories</b>Nog inplannen (rood), Ingepland, Geplaatst</div>` : "");
+  const eerste = new Date(toon.getFullYear(), toon.getMonth(), 1);
+  const laatste = new Date(toon.getFullYear(), toon.getMonth() + 1, 0);
+  const start = new Date(eerste); start.setDate(1 - ((eerste.getDay() + 6) % 7));
+  let html = "";
+  for (const w = new Date(start); w <= laatste; w.setDate(w.getDate() + 7)) {
+    const dagen = [...Array(7)].map((_, i) => { const d = new Date(w); d.setDate(w.getDate() + i); return d; });
+    const van = dagen[0], tot = dagen[6];
+    const bereik = van.getMonth() === tot.getMonth() ? `${van.getDate()} t/m ${tot.getDate()} ${MAANDEN[tot.getMonth()]}` : `${van.getDate()} ${MAANDEN[van.getMonth()]} t/m ${tot.getDate()} ${MAANDEN[tot.getMonth()]}`;
+    html += `<section class="week"><div class="weekkop"><span class="weeknr">Week ${weekNr(van)}</span><span>${bereik}</span></div><div class="weekdagen">${dagen.map((d, i) => dagKolom(d, i, k)).join("")}</div></section>`;
+  }
+  document.getElementById("weken").innerHTML = html;
+}
+
+// ---------- Stories toevoegen en bewerken ----------
+function openStoryFormulier(id, dag) {
+  document.getElementById("formulier").onpaste = null;
+  const kt = KANALEN.find(k => k.sleutel === tab);
+  const p = id ? posts.find(x => x.id === id) : { datum: dag || iso(new Date()), tijd: "", account: kt ? kt.account : "Dames", kanaal: "Instagram", plan_status: "Nog inplannen", story_input: "" };
+  const dlg = document.getElementById("formulier");
+  dlg.innerHTML = `<form class="formulier" id="storyform" novalidate>
+    <button type="button" class="sluit" aria-label="Sluiten" title="Sluiten zonder opslaan">×</button>
+    <h2>${id ? "Stories bewerken" : "Stories toevoegen"}</h2>
+    <div class="velden">
+      ${tekst("datum", "Datum", p.datum, 'type="date"')}
+      ${kies("account", "Account", p.account)}
+      ${kies("plan_status", "Status", p.plan_status)}
+      <div class="veld breed"><label for="f-story_input">Wat komt er in de stories?</label><textarea id="f-story_input" name="story_input">${esc(p.story_input)}</textarea></div>
+    </div>
+    <div class="fout" id="fout"></div>
+    <div class="onderkant">
+      <div>${id ? '<button type="button" class="knop rood" id="verwijder">Verwijderen</button>' : ""}</div>
+      <div class="rechts"><button type="button" class="knop" id="annuleer">Annuleren</button><button type="submit" class="knop groen">Opslaan</button></div>
+    </div>
+  </form>`;
+  document.getElementById("annuleer").onclick = () => dlg.close();
+  if (id) document.getElementById("verwijder").onclick = () => {
+    if (!confirm("Deze stories verwijderen? Dit kun je niet terugdraaien, tenzij je het oude bestand nog hebt.")) return;
+    posts = posts.filter(x => x.id !== id);
+    wijzigingen = true; toonBron(); dlg.close(); teken();
+  };
+  document.getElementById("storyform").onsubmit = e => {
+    e.preventDefault();
+    const d = Object.fromEntries(new FormData(e.target).entries());
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d.datum)) { document.getElementById("fout").textContent = "Vul een datum in."; return; }
+    if (!d.story_input.trim()) { document.getElementById("fout").textContent = "Schrijf kort op wat er in de stories komt."; return; }
+    const vast = { kanaal: "Instagram", type: "Stories", format: "Stories", tijd: "", gezicht: "", content_status: "", format_groep: "", hook_script: "", caption: "", sound: "", bereik: "0", weergaven: "0", likes: "0", reacties: "0", opgeslagen: "0", gedeeld: "0", score: "" };
+    if (id) Object.assign(posts.find(x => x.id === id), d);
+    else posts.push({ id: nieuwId(), ...vast, ...d });
+    wijzigingen = true; toonBron();
+    toon = new Date(d.datum.slice(0, 4), Number(d.datum.slice(5, 7)) - 1, 1);
+    dlg.close(); teken();
+  };
+  dlg.showModal();
+}
+
+document.addEventListener("click", e => {
+  if (e.target.closest(".sluit")) { document.getElementById("formulier").close(); return; }
+  const t = e.target.closest("[data-tab]");
+  if (t) { tab = t.dataset.tab; teken(); return; }
+  const n = e.target.closest("[data-nieuw]");
+  if (n) { openFormulier(null, n.dataset.nieuw); return; }
+  const ns = e.target.closest("[data-nieuwstory]");
+  if (ns) openStoryFormulier(null, ns.dataset.nieuwstory);
+});
+
+// ---------- Link en thumbnail ----------
+let miniatuur = "";
+function geldigeLink(l) { return /^https?:\/\/\S+$/i.test(l || ""); }
+function geldigPlaatje(t) { return /^data:image\/(jpeg|png|webp|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(t || ""); }
+function thumbHtml(p) {
+  if (!geldigPlaatje(p.thumbnail)) return "";
+  const img = `<img class="miniatuur" src="${p.thumbnail}" alt="Thumbnail van de post">`;
+  return geldigeLink(p.post_link) ? `<a class="wthumb" href="${esc(p.post_link)}" target="_blank" rel="noopener noreferrer">${img}</a>` : img;
+}
+function linkHtml(p) {
+  return geldigeLink(p.post_link) ? `<a class="wlink" href="${esc(p.post_link)}" target="_blank" rel="noopener noreferrer">Bekijk post ↗</a>` : "";
+}
+function verkleinAfbeelding(bestand) {
+  return new Promise((ok, mis) => {
+    const url = URL.createObjectURL(bestand), img = new Image();
+    img.onload = () => {
+      let breedte = 260, kwaliteit = .72, uit = "";
+      for (let i = 0; i < 8; i++) {
+        const f = Math.min(1, breedte / img.width), c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.width * f)); c.height = Math.max(1, Math.round(img.height * f));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        uit = c.toDataURL("image/jpeg", kwaliteit);
+        if (uit.length < 24000) break;
+        breedte *= .8; kwaliteit = Math.max(.4, kwaliteit - .06);
+      }
+      URL.revokeObjectURL(url); ok(uit);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); mis(); };
+    img.src = url;
+  });
+}
+function thumbSetup(p, dlg) {
+  miniatuur = geldigPlaatje(p.thumbnail) ? p.thumbnail : "";
+  const vak = document.getElementById("thumbvak");
+  const teken = () => {
+    vak.innerHTML = (miniatuur ? `<img src="${miniatuur}" alt="Gekozen thumbnail">` : "") +
+      `<label class="knop klein">${miniatuur ? "Andere afbeelding" : "Afbeelding kiezen"}<input type="file" id="f-thumb" accept="image/*" hidden></label>` +
+      (miniatuur ? `<button type="button" class="knop klein rood" id="thumb-weg">Weghalen</button>` : "");
+    document.getElementById("f-thumb").onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { miniatuur = await verkleinAfbeelding(f); teken(); } catch { document.getElementById("fout").textContent = "Deze afbeelding kon niet gelezen worden."; }
+    };
+    const weg = document.getElementById("thumb-weg");
+    if (weg) weg.onclick = () => { miniatuur = ""; teken(); };
+  };
+  dlg.onpaste = async e => {
+    const item = [...(e.clipboardData?.items || [])].find(i => i.type.startsWith("image/"));
+    if (!item) return;
+    e.preventDefault();
+    try { miniatuur = await verkleinAfbeelding(item.getAsFile()); teken(); } catch {}
+  };
+  teken();
+}
+document.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || e.target.tagName === "A") return;
+  const d = e.target.closest && e.target.closest('div[data-bewerk]');
+  if (d && e.target === d) bewerk(d.dataset.bewerk);
+});
+
+laadVoorbeeld();
+</script>
+</body>
+</html>
