@@ -1,8 +1,70 @@
 <!doctype html>
 <html lang="nl">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Showroom</title></head>
-<body style="font-family:system-ui,sans-serif;max-width:640px;margin:80px auto;padding:0 20px">
-<h1>Showroom</h1>
-<p>Hier komt straks je eigen showroom. Komt eraan.</p>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Showroom van Rowan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --achtergrond: #faf8f4;
+    --cirkel: #f0ebe6;
+    --tekst: #2b2a28;
+    --gedempt: #6b675f;
+    --lijn: #e3ddd5;
+    --kop: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+    --lopend: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--achtergrond);
+    color: var(--tekst);
+    font-family: var(--lopend);
+    font-size: 1.15rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+  .cirkel { position: fixed; background: var(--cirkel); z-index: 0; }
+  .cirkel.a { width: 340px; height: 340px; border-radius: 50%; top: -110px; left: -110px; }
+  .cirkel.b { width: 420px; height: 420px; border-radius: 40%; bottom: -170px; right: -140px; }
+  main { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; padding: 0 24px; }
+  header { text-align: center; padding: 110px 0 70px; }
+  .bedrijf { font-size: 1.1rem; font-weight: 600; letter-spacing: .28em; text-transform: uppercase; color: var(--gedempt); }
+  h1 { font-family: var(--kop); font-weight: 400; font-size: clamp(3.4rem, 11vw, 7.5rem); line-height: .95; margin: 18px 0 22px; letter-spacing: .01em; }
+  .rol { font-weight: 500; letter-spacing: .24em; text-transform: uppercase; font-size: 1.1rem; }
+  h2 { font-family: var(--kop); font-weight: 400; font-size: 2.4rem; letter-spacing: .04em; margin: 0 0 6px; }
+  .toelichting { color: var(--gedempt); margin: 0 0 28px; }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; padding-bottom: 90px; }
+  .tool { background: rgba(255,255,255,.55); border: 1px solid var(--lijn); border-radius: 22px; padding: 26px 24px; min-height: 150px; display: flex; flex-direction: column; justify-content: space-between; }
+  .tool .nr { font-family: var(--kop); font-size: 1.6rem; letter-spacing: .06em; }
+  .tool .status { font-weight: 600; letter-spacing: .22em; text-transform: uppercase; font-size: .95rem; color: var(--gedempt); }
+  footer { position: relative; z-index: 1; text-align: center; padding: 0 24px 40px; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; font-size: .85rem; color: var(--gedempt); }
+</style>
+</head>
+<body>
+<div class="cirkel a"></div>
+<div class="cirkel b"></div>
+<main>
+  <header>
+    <div class="bedrijf">Bastiaansen Modestad</div>
+    <h1>Showroom van Rowan</h1>
+    <div class="rol">Marketing manager · Bastiaansen Modestad</div>
+  </header>
+
+  <section>
+    <h2>Mijn tools</h2>
+    <p class="toelichting">Hier komen de tools die ik in deze reeks bouw.</p>
+    <div class="tools">
+      <div class="tool"><span class="nr">Tool 1</span><span class="status">Volgt</span></div>
+      <div class="tool"><span class="nr">Tool 2</span><span class="status">Volgt</span></div>
+      <div class="tool"><span class="nr">Tool 3</span><span class="status">Volgt</span></div>
+    </div>
+  </section>
+</main>
+<footer>Bastiaansen Modestad | Marketingteam</footer>
 </body>
 </html>
